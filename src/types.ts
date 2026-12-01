@@ -83,5 +83,7 @@ export interface Timeline {
   /** cumulative tokens at each event index, for the live counter */
   tokensAt: number[];
   costAt: number[];
+  /** cumulative tool calls at each event index */
+  toolsAt: number[];
   stats: Stats;
 }

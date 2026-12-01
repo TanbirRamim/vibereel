@@ -235,10 +235,7 @@
     var bx = b ? { real: b.realAt, tok: b.tokens, cost: b.cost, start: b.start } : { real: st.durationMs, tok: st.tokens, cost: st.costUsd, start: R.endCardAt };
     var f = easeInOut((t - a.start) / Math.max(0.001, bx.start - a.start));
     var real = lerp(a.realAt, bx.real, f);
-    var tools = 0;
-    // tool calls: proportion of real time elapsed, honest enough for a counter
-    tools = Math.round(st.toolCalls * (st.durationMs ? real / st.durationMs : t / R.endCardAt));
-    return { real: real, tok: lerp(a.tokens, bx.tok, f), cost: lerp(a.cost, bx.cost, f), tools: tools };
+    return { real: real, tok: lerp(a.tokens, bx.tok, f), cost: lerp(a.cost, bx.cost, f), tools: a.tools || 0 };
   }
 
   var EDITOR_KINDS = { prompt: 1, thinking: 1, message: 1, edit: 1, read: 1, subagent: 1 };
