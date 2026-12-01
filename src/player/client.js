@@ -351,6 +351,18 @@
     return '';
   }
 
+  // Drop whole lines from the top until the rest fits, so no line is sliced by the pane's top edge.
+  // The current command goes last: its newest output is what the frame is about.
+  function fitTerm() {
+    var sc = el.tscroll;
+    while (sc.offsetTop < 0 && sc.children.length > 1) {
+      var drop = sc.firstElementChild;
+      if (drop.classList.contains('cmd') && !drop.classList.contains('old')) drop = drop.nextElementSibling;
+      if (!drop) break;
+      sc.removeChild(drop);
+    }
+  }
+
   function renderTerm(t, si) {
     var cmds = [];
     for (var i = 0; i <= si; i++) if (scenes[i].ev.kind === 'command') cmds.push(i);
@@ -373,7 +385,7 @@
       if (!old && lt > typeDur && shown === 0) html += '<div class="tl"><span class="cur"></span></div>';
     });
     if (!keep.length) html = '<div class="tl idle"><span class="p">❯</span>' + (Math.floor(t * 2.2) % 2 === 0 ? '<span class="cur"></span>' : '') + '</div>';
-    if (html !== lastTerm) { el.tscroll.innerHTML = html; lastTerm = html; }
+    if (html !== lastTerm) { el.tscroll.innerHTML = html; lastTerm = html; fitTerm(); }
 
     // test pill
     var pill = el.pill, state = '', label = '';
