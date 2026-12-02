@@ -4,6 +4,7 @@ All notable changes to this project are written down here. The format follows [K
 
 ## [Unreleased]
 
+- The HUD tool counter steps on real tool call scenes instead of guessing from elapsed time (#37, thanks @og-orca).
 - The terminal pane drops whole lines from the top during long output, so no line gets sliced and the current command stays visible (#36, thanks @og-orca).
 - A Dracula theme: `--theme dracula`, or press `t` in the player to cycle to it (#29, thanks @Praveenkanna16).
 - Claude Code edit scenes show the real line numbers from the file, not 1, 2, 3 (#27, thanks @Niranjan7407).

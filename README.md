@@ -112,7 +112,7 @@ Thanks to everyone who has contributed:
 
 - [@Niranjan7407](https://github.com/Niranjan7407): real line numbers in Claude edit scenes ([#27](https://github.com/TanbirRamim/vibereel/pull/27))
 - [@Praveenkanna16](https://github.com/Praveenkanna16): Dracula theme ([#29](https://github.com/TanbirRamim/vibereel/pull/29))
-- [@og-orca](https://github.com/og-orca): whole lines in the terminal pane ([#36](https://github.com/TanbirRamim/vibereel/pull/36))
+- [@og-orca](https://github.com/og-orca): whole lines in the terminal pane and a tool counter that follows real calls ([#36](https://github.com/TanbirRamim/vibereel/pull/36), [#37](https://github.com/TanbirRamim/vibereel/pull/37))
 
 ## Development
 
