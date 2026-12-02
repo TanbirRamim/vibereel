@@ -83,6 +83,9 @@ export function storyboard(tl: Timeline, o: StoryboardOptions = {}): Reel {
   const endCard = target >= 20 ? 4.5 : 3;
   const budget = target - endCard;
   const ev = tl.events;
+  // Timelines built by hand or saved before toolsAt existed have no array, so count it here.
+  let n = 0;
+  const toolsAt = tl.toolsAt ?? ev.map((e) => (TOOL_KINDS.includes(e.kind) ? ++n : n));
   const firstPrompt = ev.findIndex((e) => e.kind === 'prompt');
 
   // red->green: keep the failing run right before each green one
@@ -122,7 +125,7 @@ export function storyboard(tl: Timeline, o: StoryboardOptions = {}): Reel {
   let tools = 0;
   for (const i of order) {
     const e = ev[i];
-    if (TOOL_KINDS.includes(e.kind)) tools = tl.toolsAt[i] ?? tools;
+    if (TOOL_KINDS.includes(e.kind)) tools = toolsAt[i] ?? tools;
     const dur = +(baseDuration(e) * factor).toFixed(3);
     scenes.push({ kind: e.kind, start: +t.toFixed(3), dur, realAt: e.at, tokens: tl.tokensAt[i] ?? 0, cost: tl.costAt[i] ?? 0, tools, ev: e });
     t += dur;

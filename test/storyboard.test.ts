@@ -44,6 +44,14 @@ describe('storyboard', () => {
     }
     expect(r.scenes.at(-1)!.tools).toBeLessThanOrEqual(tl.stats.toolCalls);
   });
+  it('still counts tool calls for a timeline without toolsAt', () => {
+    const { toolsAt, ...old } = tl;
+    const a = storyboard(tl, { duration: 30 }).scenes.map((s) => s.tools);
+    const b = storyboard(old, { duration: 30 }).scenes.map((s) => s.tools);
+    expect(b).toEqual(a);
+    expect(b.at(-1)).toBeGreaterThan(0);
+    expect(b.at(-1)).toBeLessThanOrEqual(toolsAt!.at(-1)!);
+  });
   it('keeps chronological order without overlaps', () => {
     const r = storyboard(big(500));
     for (let i = 1; i < r.scenes.length; i++) {
