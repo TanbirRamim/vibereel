@@ -11,7 +11,7 @@ function big(n: number): Timeline {
   const events: Event[] = [{ kind: 'prompt', at: 0, text: 'do it' }];
   for (let i = 1; i < n; i++) events.push(i % 3 ? { kind: 'read', at: i * 1000, path: `f${i}.ts` } : { kind: 'edit', at: i * 1000, path: `f${i}.ts`, created: false, added: i % 40, removed: 1, diff: [] });
   events.push({ kind: 'message', at: n * 1000, text: 'all done here, thanks', final: true });
-  return { ...tl, events, tokensAt: events.map(() => 0), costAt: events.map(() => 0) };
+  return { ...tl, events, tokensAt: events.map(() => 0), costAt: events.map(() => 0), toolsAt: events.map(() => 0) };
 }
 
 describe('storyboard', () => {
@@ -31,6 +31,27 @@ describe('storyboard', () => {
     const tests = r.scenes.filter((s) => s.ev.kind === 'command' && s.ev.isTest).map((s) => s.ev.kind === 'command' && s.ev.testState);
     expect(tests).toEqual(['fail', 'pass']);
   });
+  it('counts tool calls from the real events', () => {
+    expect(tl.toolsAt).toHaveLength(tl.events.length);
+    expect(tl.toolsAt.at(-1)).toBe(tl.stats.toolCalls);
+    const isTool = (k: string) => ['read', 'edit', 'command', 'search', 'tool', 'subagent'].includes(k);
+    tl.events.forEach((e, i) => expect(tl.toolsAt[i] - (tl.toolsAt[i - 1] ?? 0)).toBe(isTool(e.kind) ? 1 : 0));
+    const r = storyboard(tl, { duration: 30 });
+    for (let i = 1; i < r.scenes.length; i++) {
+      const [a, b] = [r.scenes[i - 1], r.scenes[i]];
+      if (isTool(b.kind)) expect(b.tools).toBeGreaterThan(a.tools);
+      else expect(b.tools).toBe(a.tools);
+    }
+    expect(r.scenes.at(-1)!.tools).toBeLessThanOrEqual(tl.stats.toolCalls);
+  });
+  it('still counts tool calls for a timeline without toolsAt', () => {
+    const { toolsAt, ...old } = tl;
+    const a = storyboard(tl, { duration: 30 }).scenes.map((s) => s.tools);
+    const b = storyboard(old, { duration: 30 }).scenes.map((s) => s.tools);
+    expect(b).toEqual(a);
+    expect(b.at(-1)).toBeGreaterThan(0);
+    expect(b.at(-1)).toBeLessThanOrEqual(toolsAt!.at(-1)!);
+  });
   it('keeps chronological order without overlaps', () => {
     const r = storyboard(big(500));
     for (let i = 1; i < r.scenes.length; i++) {
@@ -49,7 +70,7 @@ describe('storyboard', () => {
     expect(r.touches.every((t) => t.at >= 0 && t.at <= r.endCardAt)).toBe(true);
   });
   it('does not stretch tiny sessions into slow motion', () => {
-    const tiny = { ...tl, events: [tl.events[0]], tokensAt: [0], costAt: [0] };
+    const tiny = { ...tl, events: [tl.events[0]], tokensAt: [0], costAt: [0], toolsAt: [0] };
     expect(storyboard(tiny).duration).toBeLessThan(12);
   });
 });

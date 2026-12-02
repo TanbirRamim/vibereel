@@ -84,6 +84,8 @@ export interface RawSession {
   usage: { at: number; total: Usage }[];
 }
 
+export const TOOL_KINDS: Event['kind'][] = ['read', 'edit', 'command', 'search', 'tool', 'subagent'];
+
 export function finalize(raw: RawSession, options?: { tokens?: TokenMode }): Timeline {
   const tokenMode = options?.tokens ?? 'fresh';
   const events = raw.events.slice().sort((x, y) => x.at - y.at);
@@ -110,13 +112,15 @@ export function finalize(raw: RawSession, options?: { tokens?: TokenMode }): Tim
   };
   const tokensAt = events.map((e) => tokenCount(usageAt(e.at), tokenMode));
   const costAt = events.map((e) => costOf(usageAt(e.at), raw.model));
+  let toolsSoFar = 0;
+  const toolsAt = events.map((e) => (TOOL_KINDS.includes(e.kind) ? ++toolsSoFar : toolsSoFar));
 
   const files = new Set<string>();
   let added = 0, removed = 0, tools = 0, prompts = 0;
   for (const e of events) {
     if (e.kind === 'edit') { files.add(e.path); added += e.added; removed += e.removed; }
     if (e.kind === 'read') files.add(e.path);
-    if (['read', 'edit', 'command', 'search', 'tool', 'subagent'].includes(e.kind)) tools++;
+    if (TOOL_KINDS.includes(e.kind)) tools++;
     if (e.kind === 'prompt') prompts++;
   }
   const firstPrompt = events.find((e) => e.kind === 'prompt');
@@ -132,6 +136,7 @@ export function finalize(raw: RawSession, options?: { tokens?: TokenMode }): Tim
     events,
     tokensAt,
     costAt,
+    toolsAt,
     stats: {
       durationMs: Math.max(0, raw.endedAt - raw.startedAt),
       toolCalls: tools,
