@@ -20,8 +20,12 @@ export function costOf(u: Usage, model = ''): number {
   return (u.input * p.in + u.output * p.out + u.cacheRead * p.cacheRead + u.cacheWrite * p.cacheWrite) / 1e6;
 }
 
-/** Tokens shown on the counter: fresh input + cache writes + output (cache reads are cheap re-reads). */
-export const tokenCount = (u: Usage) => u.input + u.output + u.cacheWrite;
+export const TOKEN_MODES = ['fresh', 'all'] as const;
+export type TokenMode = (typeof TOKEN_MODES)[number];
+
+/** Tokens shown on the counter: fresh input + cache writes + output, or all tokens including cache reads. */
+export const tokenCount = (u: Usage, tokens: TokenMode = 'fresh') =>
+  u.input + u.output + u.cacheWrite + (tokens === 'all' ? u.cacheRead : 0);
 
 const TEST_RE =
   /(^|[\s;&|(])((npm|pnpm|yarn|bun)\s+(run\s+)?test\b|npx\s+(vitest|jest|mocha|playwright\s+test)|vitest\b|jest\b|pytest\b|python3?\s+-m\s+(pytest|unittest)|cargo\s+(test|nextest)|go\s+test\b|mix\s+test|rspec\b|phpunit\b|deno\s+test|swift\s+test|dotnet\s+test|gradle\w*\s+test|mvn\s+test|make\s+test|tox\b)/;
@@ -80,7 +84,8 @@ export interface RawSession {
   usage: { at: number; total: Usage }[];
 }
 
-export function finalize(raw: RawSession): Timeline {
+export function finalize(raw: RawSession, options?: { tokens?: TokenMode }): Timeline {
+  const tokenMode = options?.tokens ?? 'fresh';
   const events = raw.events.slice().sort((x, y) => x.at - y.at);
 
   // red -> green: a failing test run followed by a passing one
@@ -103,7 +108,7 @@ export function finalize(raw: RawSession): Timeline {
     for (const s of raw.usage) { if (s.at <= t) u = s.total; else break; }
     return u;
   };
-  const tokensAt = events.map((e) => tokenCount(usageAt(e.at)));
+  const tokensAt = events.map((e) => tokenCount(usageAt(e.at), tokenMode));
   const costAt = events.map((e) => costOf(usageAt(e.at), raw.model));
 
   const files = new Set<string>();
@@ -131,7 +136,7 @@ export function finalize(raw: RawSession): Timeline {
       durationMs: Math.max(0, raw.endedAt - raw.startedAt),
       toolCalls: tools,
       filesTouched: [...files],
-      tokens: tokenCount(final),
+      tokens: tokenCount(final, tokenMode),
       usage: final,
       costUsd: costOf(final, raw.model),
       model: raw.model,

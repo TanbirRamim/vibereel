@@ -1,5 +1,5 @@
 import type { Event, Timeline } from '../types.js';
-import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, type RawSession } from '../normalize.js';
+import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, type RawSession, type TokenMode } from '../normalize.js';
 
 type Json = any;
 
@@ -104,7 +104,7 @@ function cleanOutput(raw: string): { text: string; ok?: boolean } {
   return { text: text.trimEnd(), ok };
 }
 
-export function parseCodex(jsonl: string, idHint = 'session'): Timeline {
+export function parseCodex(jsonl: string, idHint = 'session', options?: { tokens?: TokenMode }): Timeline {
   let start = Infinity, end = 0, cwd: string | undefined, model: string | undefined, sessionId = idHint;
   const recs: { ts: number; d: Json }[] = [];
   for (const line of jsonl.split('\n')) {
@@ -176,5 +176,5 @@ export function parseCodex(jsonl: string, idHint = 'session'): Timeline {
       }
     }
   }
-  return finalize({ source: 'codex', sessionId, cwd, model, startedAt: start, endedAt: end, events, usage });
+  return finalize({ source: 'codex', sessionId, cwd, model, startedAt: start, endedAt: end, events, usage }, options);
 }

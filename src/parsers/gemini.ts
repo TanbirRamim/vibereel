@@ -1,5 +1,5 @@
 import type { Event, Timeline } from '../types.js';
-import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, type RawSession } from '../normalize.js';
+import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, type RawSession, type TokenMode } from '../normalize.js';
 
 type Json = any;
 
@@ -138,7 +138,7 @@ function toolEvents(call: Json, at: number, cwd?: string): Event[] {
   }
 }
 
-export function parseGemini(json: string, idHint = 'session', cwdHint?: string): Timeline {
+export function parseGemini(json: string, idHint = 'session', cwdHint?: string, options?: { tokens?: TokenMode }): Timeline {
   const d = loadGeminiRecord(json);
   const messages: Json[] = d.messages;
   if (!Array.isArray(messages) || !messages.length) throw new Error('No Gemini CLI messages found in this file.');
@@ -183,5 +183,5 @@ export function parseGemini(json: string, idHint = 'session', cwdHint?: string):
       usage.push({ at, total: { ...total } });
     }
   }
-  return finalize({ source: 'gemini', sessionId, cwd, model, startedAt: start, endedAt: end, events, usage });
+  return finalize({ source: 'gemini', sessionId, cwd, model, startedAt: start, endedAt: end, events, usage }, options);
 }

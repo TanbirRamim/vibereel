@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { parseClaude } from '../src/parsers/claude';
 import { parseCodex, patchToEdits } from '../src/parsers/codex';
 import { cleanShellOutput, parseGemini } from '../src/parsers/gemini';
-import { parseSession } from '../src/index';
+import { build, parseSession } from '../src/index';
 import { storyboard } from '../src/storyboard';
 import { geminiProjectHash, geminiRoot, geminiSessions, sessionsForCwd } from '../src/sessions';
 import os from 'node:os';
 import path from 'node:path';
-import { isTestCommand, lineDiff, makeTitle } from '../src/normalize';
+import { isTestCommand, lineDiff, makeTitle, tokenCount } from '../src/normalize';
 
 const demo = fs.readFileSync(new URL('../fixtures/demo-dark-mode.jsonl', import.meta.url), 'utf8');
 const codex = fs.readFileSync(new URL('../fixtures/codex-sample.jsonl', import.meta.url), 'utf8');
@@ -265,5 +265,20 @@ describe('helpers', () => {
   it('makes titles', () => {
     expect(makeTitle('Fix the login bug. Then deploy.')).toBe('Fix the login bug.');
     expect(makeTitle('', 'configure-claude-defaults')).toBe('Configure claude defaults');
+  });
+  it('counts fresh tokens by default and includes cache reads with all', () => {
+    const u = { input: 1000, output: 200, cacheRead: 50000, cacheWrite: 300 };
+    expect(tokenCount(u)).toBe(1500);
+    expect(tokenCount(u, 'fresh')).toBe(1500);
+    expect(tokenCount(u, 'all')).toBe(51500);
+
+    const freshBuild = build(demo, 'demo-dark-mode.jsonl', { tokens: 'fresh' });
+    const allBuild = build(demo, 'demo-dark-mode.jsonl', { tokens: 'all' });
+    expect(allBuild.timeline.stats.usage.cacheRead).toBeGreaterThan(0);
+    expect(allBuild.timeline.stats.tokens).toBe(
+      freshBuild.timeline.stats.tokens + allBuild.timeline.stats.usage.cacheRead,
+    );
+    expect(allBuild.reel.stats.tokens).toBe(allBuild.timeline.stats.tokens);
+    expect(allBuild.reel.scenes.at(-1)!.tokens).toBeGreaterThan(freshBuild.reel.scenes.at(-1)!.tokens);
   });
 });

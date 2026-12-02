@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { parseArgs } from 'node:util';
-import { build } from './index.js';
+import { build, TOKEN_MODES, type TokenMode } from './index.js';
 import { allSessions, findSession, sessionsForCwd, type SessionFile } from './sessions.js';
 import { exportVideo, ExportError } from './export.js';
 import { ASPECTS, THEMES, type Aspect, type Theme } from './html.js';
@@ -25,6 +25,7 @@ Options
   --theme <name>     dark | light | retro | dracula            (default: dark)
   --aspect <ratio>   16:9 | 9:16                     (default: 16:9)
   --duration <sec>   target length in seconds        (default: 30)
+  --tokens <mode>    fresh | all                     (default: fresh; all includes cache reads)
   --gif, --mp4       export video next to the HTML file
   --open             open the result when done
   --no-redact        keep paths, emails and secrets as they are (careful)
@@ -35,7 +36,7 @@ Options
 
 export interface CliOptions {
   list: boolean; all: boolean; session?: string; file?: string; out?: string;
-  theme: Theme; aspect: Aspect; duration: number; gif: boolean; mp4: boolean;
+  theme: Theme; aspect: Aspect; duration: number; tokens: TokenMode; gif: boolean; mp4: boolean;
   open: boolean; redact: boolean; json: boolean; help: boolean; version: boolean;
 }
 
@@ -48,7 +49,7 @@ export function parseCli(argv: string[]): CliOptions {
       list: { type: 'boolean', short: 'l' }, all: { type: 'boolean' },
       session: { type: 'string', short: 's' }, file: { type: 'string', short: 'f' },
       out: { type: 'string', short: 'o' }, theme: { type: 'string' }, aspect: { type: 'string' },
-      duration: { type: 'string', short: 'd' }, gif: { type: 'boolean' }, mp4: { type: 'boolean' },
+      duration: { type: 'string', short: 'd' }, tokens: { type: 'string' }, gif: { type: 'boolean' }, mp4: { type: 'boolean' },
       open: { type: 'boolean' }, json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
     },
@@ -59,10 +60,12 @@ export function parseCli(argv: string[]): CliOptions {
   if (!ASPECTS.includes(aspect)) throw new Error(`Unknown aspect "${values.aspect}". Use 16:9 or 9:16`);
   const duration = values.duration === undefined ? 30 : Number(String(values.duration).replace(/s$/, ''));
   if (!Number.isFinite(duration) || duration < 8 || duration > 180) throw new Error('--duration must be a number of seconds between 8 and 180');
+  const tokens = (values.tokens ?? 'fresh') as TokenMode;
+  if (!TOKEN_MODES.includes(tokens)) throw new Error(`Unknown tokens mode "${values.tokens}". Pick one of: ${TOKEN_MODES.join(', ')}`);
   if (values.out && !/\.html?$/i.test(values.out)) throw new Error('--out should end in .html (video files are written next to it)');
   return {
     list: !!values.list, all: !!values.all, session: values.session, file: values.file, out: values.out,
-    theme, aspect, duration, gif: !!values.gif, mp4: !!values.mp4, open: !!values.open, redact,
+    theme, aspect, duration, tokens, gif: !!values.gif, mp4: !!values.mp4, open: !!values.open, redact,
     json: !!values.json, help: !!values.help, version: !!values.version,
   };
 }
@@ -116,7 +119,7 @@ export async function main(argv = process.argv.slice(2), cwd = process.cwd()): P
 
   const text = fs.readFileSync(pick.file, 'utf8');
   let res;
-  try { res = build(text, pick.file, { cwd: pick.cwd, redact: o.redact, duration: o.duration, theme: o.theme, aspect: o.aspect }); }
+  try { res = build(text, pick.file, { cwd: pick.cwd, redact: o.redact, duration: o.duration, theme: o.theme, aspect: o.aspect, tokens: o.tokens }); }
   catch (e: any) { console.error(`vibereel: could not read ${pick.file}: ${e.message}`); return 1; }
 
   const out = path.resolve(cwd, o.out ?? `vibereel-${pick.id.slice(0, 8)}.html`);

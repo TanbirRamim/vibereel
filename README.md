@@ -68,6 +68,7 @@ npx github:TanbirRamim/vibereel [options]
   --theme <name>     dark | light | retro | dracula
   --aspect <ratio>   16:9 | 9:16
   --duration <sec>   target length, 8-180 (default 30)
+  --tokens <mode>    fresh | all (default fresh: input + cache writes + output; all also includes cache reads)
   --gif, --mp4       also export video next to the HTML
   --open             open the result when done
   --no-redact        keep paths, emails and secrets as they are

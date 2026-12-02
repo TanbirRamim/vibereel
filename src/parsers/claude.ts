@@ -1,5 +1,5 @@
 import type { Event, Usage } from '../types.js';
-import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, zeroUsage, type RawSession } from '../normalize.js';
+import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, zeroUsage, type RawSession, type TokenMode } from '../normalize.js';
 import type { Timeline } from '../types.js';
 
 type Json = any;
@@ -42,7 +42,7 @@ function slashCommand(text: string): string | null {
 
 const stripLineNumbers = (s: string) => s.split('\n').map((l) => l.replace(/^ *\d+[\t→]/, ''));
 
-export function parseClaude(jsonl: string, idHint = 'session'): Timeline {
+export function parseClaude(jsonl: string, idHint = 'session', options?: { tokens?: TokenMode }): Timeline {
   const lines = jsonl.split('\n');
   let start = Infinity, end = 0, cwd: string | undefined, title: string | undefined, model: string | undefined;
   let sessionId = idHint;
@@ -150,7 +150,7 @@ export function parseClaude(jsonl: string, idHint = 'session'): Timeline {
     usage.push({ at, total: { ...run } });
   }
 
-  return finalize({ source: 'claude', sessionId, cwd, title, model, startedAt: start, endedAt: end, events, usage });
+  return finalize({ source: 'claude', sessionId, cwd, title, model, startedAt: start, endedAt: end, events, usage }, options);
 }
 
 function toolEvent(name: string, input: Json, at: number, cwd?: string): Event | null {
