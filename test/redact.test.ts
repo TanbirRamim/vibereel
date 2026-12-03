@@ -27,6 +27,8 @@ describe('secrets', () => {
     ['huggingface', 'hf_abcdefghijklmnopqrstuvwxyzABCDEF'],
     ['npm', 'npm_abcdefghijklmnopqrstuvwxyz0123456789'],
     ['digitalocean', 'dop_v1_' + '0123456789abcdef'.repeat(4)],
+    ['digitalocean oauth', 'doo_v1_' + 'fedcba9876543210'.repeat(4)],
+    ['digitalocean refresh', 'dor_v1_' + '0123456789abcdef'.repeat(4)],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {

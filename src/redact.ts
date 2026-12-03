@@ -17,7 +17,8 @@ export const SECRET_PATTERNS: { name: string; re: RegExp; keep?: number }[] = [
   { name: 'google', re: /\bAIza[0-9A-Za-z_-]{35}\b/g, keep: 4 },
   { name: 'huggingface', re: /\bhf_[A-Za-z0-9]{30,}/g, keep: 3 },
   { name: 'npm', re: /\bnpm_[A-Za-z0-9]{30,}/g, keep: 4 },
-  { name: 'digitalocean', re: /\bdop_v1_[0-9a-f]{64}\b/g, keep: 7 },
+  // DigitalOcean personal (dop_), OAuth (doo_) and refresh (dor_) tokens share one shape.
+  { name: 'digitalocean', re: /\bdo[opr]_v1_[0-9a-f]{64}\b/g, keep: 7 },
   { name: 'resend', re: /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}/g, keep: 3 },
   { name: 'sendgrid', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g, keep: 3 },
   { name: 'twilio', re: /\bSK[0-9a-f]{32}\b/g, keep: 2 },
