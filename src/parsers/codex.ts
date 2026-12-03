@@ -54,15 +54,26 @@ export function diskLookup(cwd?: string): FileLookup {
 }
 
 /**
- * Line the edit starts at, found by looking for the first line of the `after`
- * block in the file. Only an exact, single match counts: a wrong number is worse than 1.
+ * Line the edit starts at. First try the first line of the `after` block; if that
+ * is blank or shows up more than once, try the whole block as a contiguous run.
+ * Only a single match counts: a wrong number is worse than 1.
  */
-function startLineIn(text: string | undefined, after: string[]): number | undefined {
-  if (text === undefined || after.length === 0 || after[0].trim() === '') return undefined;
+export function startLineIn(text: string | undefined, after: string[]): number | undefined {
+  if (text === undefined || after.every((l) => l.trim() === '')) return undefined;
   const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
-  const first = lines.indexOf(after[0]);
-  if (first < 0 || lines.indexOf(after[0], first + 1) >= 0) return undefined;
-  return first + 1;
+  if (after[0].trim() !== '') {
+    const first = lines.indexOf(after[0]);
+    if (first < 0) return undefined;
+    if (lines.indexOf(after[0], first + 1) < 0) return first + 1;
+  }
+  let found: number | undefined;
+  for (let i = 0; i + after.length <= lines.length; i++) {
+    if (after.every((l, k) => lines[i + k] === l)) {
+      if (found !== undefined) return undefined;
+      found = i + 1;
+    }
+  }
+  return found;
 }
 
 /** Codex apply_patch format -> edit events. `lookup` reads a file's current text, to find line numbers. */

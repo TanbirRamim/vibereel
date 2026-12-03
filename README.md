@@ -115,6 +115,7 @@ Thanks to everyone who has contributed:
 - [@Praveenkanna16](https://github.com/Praveenkanna16): Dracula theme ([#29](https://github.com/TanbirRamim/vibereel/pull/29))
 - [@og-orca](https://github.com/og-orca): whole lines in the terminal pane and a tool counter that follows real calls ([#36](https://github.com/TanbirRamim/vibereel/pull/36), [#37](https://github.com/TanbirRamim/vibereel/pull/37))
 - [@techkayacodes](https://github.com/techkayacodes): `--tokens fresh|all` ([#38](https://github.com/TanbirRamim/vibereel/pull/38))
+- [@omarelshamy25x](https://github.com/omarelshamy25x): real line numbers for Codex edits ([#41](https://github.com/TanbirRamim/vibereel/pull/41))
 
 ## Development
 

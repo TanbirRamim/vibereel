@@ -185,6 +185,16 @@ describe('codex edit line numbers', () => {
     const ev = patchToEdits(patch('-old line\n+new line'), 0, dir, diskFor(dir));
     expect(ev[0].kind === 'edit' && ev[0].startLine).toBeUndefined();
   });
+  it('falls back to the whole block when the first line repeats or is blank', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibereel-'));
+    fs.writeFileSync(path.join(dir, 'a.txt'), '}\nfoo()\n}\nbar()\n\nbaz()\n');
+    const repeated = patchToEdits(patch(' }\n-old()\n+bar()'), 0, dir, diskFor(dir))[0];
+    expect(repeated).toMatchObject({ kind: 'edit', startLine: 3 });
+    const blank = patchToEdits(patch(' \n-old()\n+baz()'), 0, dir, diskFor(dir))[0];
+    expect(blank).toMatchObject({ kind: 'edit', startLine: 5 });
+    const both = patchToEdits(patch(' }'), 0, dir, diskFor(dir))[0];
+    expect(both.kind === 'edit' && both.startLine).toBeUndefined();
+  });
   it('leaves startLine unset when the line is missing or the file is gone', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibereel-'));
     fs.writeFileSync(path.join(dir, 'a.txt'), 'something else\n');
