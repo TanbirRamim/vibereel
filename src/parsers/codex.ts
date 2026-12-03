@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Event, Timeline } from '../types.js';
 import { finalize, isTestCommand, makeEdit, outputLooksFailed, relPath, type RawSession, type TokenMode } from '../normalize.js';
 
@@ -39,13 +41,41 @@ export function extractPatch(src: string): string | undefined {
   return src.slice(i, j + END.length);
 }
 
-/** Codex apply_patch format -> edit events. */
-export function patchToEdits(patch: string, at: number, cwd?: string): Event[] {
+/** Returns the text of a file as it is now, or undefined when it cannot be read. */
+export type FileLookup = (file: string) => string | undefined;
+
+/** Default lookup: the file on disk, resolved against the session's cwd. */
+export function diskLookup(cwd?: string): FileLookup {
+  return (file) => {
+    const full = path.isAbsolute(file) ? file : cwd ? path.join(cwd, file) : undefined;
+    if (!full) return undefined;
+    try { return fs.readFileSync(full, 'utf8'); } catch { return undefined; }
+  };
+}
+
+/**
+ * Line the edit starts at, found by looking for the first line of the `after`
+ * block in the file. Only an exact, single match counts: a wrong number is worse than 1.
+ */
+function startLineIn(text: string | undefined, after: string[]): number | undefined {
+  if (text === undefined || after.length === 0 || after[0].trim() === '') return undefined;
+  const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
+  const first = lines.indexOf(after[0]);
+  if (first < 0 || lines.indexOf(after[0], first + 1) >= 0) return undefined;
+  return first + 1;
+}
+
+/** Codex apply_patch format -> edit events. `lookup` reads a file's current text, to find line numbers. */
+export function patchToEdits(patch: string, at: number, cwd?: string, lookup?: FileLookup): Event[] {
   const out: Event[] = [];
   let cur: { path: string; created: boolean; before: string[]; after: string[] } | null = null;
   const flush = () => {
     if (!cur) return;
     const ev = makeEdit(at, relPath(cur.path, cwd), cur.created ? null : cur.before.join('\n'), cur.after.join('\n'));
+    if (!cur.created && lookup && ev.kind === 'edit') {
+      const startLine = startLineIn(lookup(cur.path), cur.after);
+      if (startLine !== undefined) ev.startLine = startLine;
+    }
     out.push(ev);
     cur = null;
   };
@@ -123,6 +153,7 @@ export function parseCodex(jsonl: string, idHint = 'session', options?: { tokens
   }
   if (!Number.isFinite(start)) throw new Error('No Codex events found in this file.');
 
+  const lookup = diskLookup(cwd);
   const events: Event[] = [];
   const pending = new Map<string, Event[]>();
   const usage: RawSession['usage'] = [];
@@ -148,12 +179,12 @@ export function parseCodex(jsonl: string, idHint = 'session', options?: { tokens
       const input: string = typeof p.input === 'string' ? p.input : typeof p.arguments === 'string' ? p.arguments : JSON.stringify(p.action ?? p.arguments ?? {});
       const made: Event[] = [];
       const patch = input.includes('*** Begin Patch') ? extractPatch(input) : undefined;
-      if (patch) made.push(...patchToEdits(patch, at, cwd));
+      if (patch) made.push(...patchToEdits(patch, at, cwd, lookup));
       else {
         const cmd = p.type === 'local_shell_call' ? (p.action?.command ?? []).slice(-1)[0] : commandFrom(p.name, input);
         if (cmd) {
           const inner = cmd.match(/^apply_patch\s+<<['"]?EOF['"]?\n([\s\S]*)\nEOF/);
-          if (inner) made.push(...patchToEdits(inner[1], at, cwd));
+          if (inner) made.push(...patchToEdits(inner[1], at, cwd, lookup));
           else made.push({ kind: 'command', at, command: cmd, output: [], exitOk: true, isTest: isTestCommand(cmd) });
         } else if (/web__run|web_search/.test(input) || p.name === 'web_search') {
           made.push({ kind: 'tool', at, name: 'web', detail: jsonStringField(input, 'q') ?? jsonStringField(input, 'query') ?? '' });
