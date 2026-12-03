@@ -20,11 +20,13 @@ describe('secrets', () => {
     ['aws', 'AKIAIOSFODNN7EXAMPLE'],
     ['slack', 'xoxb-123456789012-abcdefghij'],
     ['stripe', 'sk_live_51Habcdefghijklmn'],
+    ['stripe webhook', 'whsec_0123456789abcdefghijklmnopqrstuvwxyz'],
     ['google', 'AIza' + 'SyA-1234567890abcdefghijklmnopqrstu'],
     ['jwt', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U'],
     ['bearer', 'Authorization: Bearer abcdef0123456789abcdef'],
     ['huggingface', 'hf_abcdefghijklmnopqrstuvwxyzABCDEF'],
     ['npm', 'npm_abcdefghijklmnopqrstuvwxyz0123456789'],
+    ['digitalocean', 'dop_v1_' + '0123456789abcdef'.repeat(4)],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {
@@ -54,6 +56,7 @@ describe('secrets', () => {
     const s = 'the token count is 212k tokens: fine. Use password managers. const x = getToken(user);';
     expect(redactSecrets(s)).toBe(s);
     expect(redactSecrets('import { useTheme } from "./hooks"')).toBe('import { useTheme } from "./hooks"');
+    expect(redactSecrets('check whsec config before deploy')).toBe('check whsec config before deploy');
   });
   it('blanks every value in .env files', () => {
     expect(isEnvPath('app/.env.local')).toBe(true);
