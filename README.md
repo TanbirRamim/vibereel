@@ -84,7 +84,7 @@ Sessions are read from `~/.claude/projects`, `~/.codex/sessions` and `~/.gemini/
 - Cursor, Aider and other agents. The timeline format is shared, so a parser is the only missing piece. PRs welcome.
 - Cost is an estimate from public list prices. It won't match your bill exactly, and subscription plans don't pay per token anyway.
 - Subagent work is skipped; only the main conversation is shown.
-- Line numbers in diffs match the real file for Claude Code. Codex and Gemini logs still count from 1.
+- Line numbers in diffs match the real file for Claude Code and Gemini CLI. Codex logs still count from 1.
 - Video export takes about a minute, because it renders each frame in headless Chrome.
 - Redaction is pattern-based. It's good, not perfect.
 

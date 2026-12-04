@@ -100,6 +100,32 @@ export function cleanShellOutput(raw: string): { text: string; ok?: boolean } {
   return { text: body.trim(), ok };
 }
 
+function editStartLine(resultDisplay: Json, oldString: string): number | undefined {
+  if (!resultDisplay || typeof resultDisplay !== 'object') return undefined;
+  if (typeof resultDisplay.originalContent === 'string' && oldString) {
+    const i = resultDisplay.originalContent.indexOf(oldString);
+    if (i >= 0) return resultDisplay.originalContent.slice(0, i).split('\n').length;
+  }
+  if (typeof resultDisplay.fileDiff === 'string') {
+    const lines = resultDisplay.fileDiff.split('\n');
+    const hunkIdx = lines.findIndex((l: string) => /^@@ -(\d+)/.test(l));
+    if (hunkIdx >= 0) {
+      const m = lines[hunkIdx].match(/^@@ -(\d+)/);
+      const oldStart = m ? Number(m[1]) : 0;
+      if (oldStart > 0) {
+        let context = 0;
+        for (let j = hunkIdx + 1; j < lines.length; j++) {
+          const line = lines[j];
+          if (!line.startsWith(' ')) break;
+          context++;
+        }
+        return oldStart + context;
+      }
+    }
+  }
+  return undefined;
+}
+
 function toolEvents(call: Json, at: number, cwd?: string): Event[] {
   const a = call.args ?? {};
   const name: string = call.name ?? '';
@@ -113,9 +139,14 @@ function toolEvents(call: Json, at: number, cwd?: string): Event[] {
       return [{ kind: 'command', at, command: cmd, output: out ? out.split('\n') : [], isTest, exitOk: failed ? false : ok ?? !(isTest && outputLooksFailed(out)) }];
     }
     case 'replace':
-    case 'edit':
+    case 'edit': {
       if (failed || !file) return [];
-      return [makeEdit(at, relPath(file, cwd), String(a.old_string ?? ''), String(a.new_string ?? ''))];
+      const oldStr = String(a.old_string ?? '');
+      const ev = makeEdit(at, relPath(file, cwd), oldStr, String(a.new_string ?? ''));
+      const startLine = editStartLine(call.resultDisplay, oldStr);
+      if (startLine !== undefined && ev.kind === 'edit') ev.startLine = startLine;
+      return [ev];
+    }
     case 'write_file':
       if (failed || !file) return [];
       return [makeEdit(at, relPath(file, cwd), null, String(a.content ?? ''))];
