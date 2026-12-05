@@ -107,21 +107,28 @@ function editStartLine(resultDisplay: Json, oldString: string): number | undefin
     if (i >= 0) return resultDisplay.originalContent.slice(0, i).split('\n').length;
   }
   if (typeof resultDisplay.fileDiff === 'string') {
-    const lines = resultDisplay.fileDiff.split('\n');
-    const hunkIdx = lines.findIndex((l: string) => /^@@ -(\d+)/.test(l));
-    if (hunkIdx >= 0) {
-      const m = lines[hunkIdx].match(/^@@ -(\d+)/);
-      const oldStart = m ? Number(m[1]) : 0;
-      if (oldStart > 0) {
-        let context = 0;
-        for (let j = hunkIdx + 1; j < lines.length; j++) {
-          const line = lines[j];
-          if (!line.startsWith(' ')) break;
-          context++;
-        }
-        return oldStart + context;
+    // Walk every hunk, tracking the old-file line number. Prefer the first removed
+    // line that matches old_string, so a hunk with an earlier unrelated change
+    // (or several hunks) still points at the right spot.
+    const first = oldString.split(/\r?\n/)[0];
+    let line = 0;
+    let firstChange: number | undefined;
+    for (const raw of resultDisplay.fileDiff.split('\n')) {
+      const l = raw.replace(/\r$/, '');
+      const m = l.match(/^@@ -(\d+)/);
+      if (m) { line = Number(m[1]); continue; }
+      if (line <= 0 || l.startsWith('---') || l.startsWith('+++')) continue;
+      if (l.startsWith('-')) {
+        if (first && l.slice(1) === first) return line;
+        firstChange ??= line;
+        line++;
+      } else if (l.startsWith('+')) {
+        firstChange ??= line;
+      } else if (l.startsWith(' ')) {
+        line++;
       }
     }
+    if (firstChange !== undefined) return firstChange;
   }
   return undefined;
 }

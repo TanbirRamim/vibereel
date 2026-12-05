@@ -84,7 +84,7 @@ Sessions are read from `~/.claude/projects`, `~/.codex/sessions` and `~/.gemini/
 - Cursor, Aider and other agents. The timeline format is shared, so a parser is the only missing piece. PRs welcome.
 - Cost is an estimate from public list prices. It won't match your bill exactly, and subscription plans don't pay per token anyway.
 - Subagent work is skipped; only the main conversation is shown.
-- Line numbers in diffs match the real file for Claude Code and Gemini CLI. Codex logs still count from 1.
+- Line numbers in diffs match the real file for Claude Code, Codex and Gemini CLI.
 - Video export takes about a minute, because it renders each frame in headless Chrome.
 - Redaction is pattern-based. It's good, not perfect.
 
@@ -117,6 +117,7 @@ Thanks to everyone who has contributed:
 - [@techkayacodes](https://github.com/techkayacodes): `--tokens fresh|all` ([#38](https://github.com/TanbirRamim/vibereel/pull/38))
 - [@omarelshamy25x](https://github.com/omarelshamy25x): real line numbers for Codex edits ([#41](https://github.com/TanbirRamim/vibereel/pull/41))
 - [@iyazici00](https://github.com/iyazici00): redacting Stripe webhook secrets and DigitalOcean tokens ([#43](https://github.com/TanbirRamim/vibereel/pull/43))
+- [@sumitkhond111-del](https://github.com/sumitkhond111-del): real line numbers for Gemini edits ([#44](https://github.com/TanbirRamim/vibereel/pull/44))
 
 ## Development
 
