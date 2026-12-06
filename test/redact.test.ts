@@ -32,6 +32,11 @@ describe('secrets', () => {
     ['groq', 'gsk_' + 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'.padEnd(52, 'a')],
     ['replicate', 'r8_' + 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789a'],
     ['xai', 'xai-' + 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'.repeat(2) + 'abcdefgh'],
+    ['shopify admin', 'shpat_' + '0123456789abcdef'.repeat(2)],
+    ['shopify custom', 'shpca_' + 'fedcba9876543210'.repeat(2)],
+    ['shopify private', 'shppa_' + '0123456789abcdef'.repeat(2)],
+    ['shopify shared secret', 'shpss_' + 'fedcba9876543210'.repeat(2)],
+    ['linear', 'lin_api_' + '0123456789abcdefABCDEF'.repeat(2)],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {

@@ -22,6 +22,9 @@ export const SECRET_PATTERNS: { name: string; re: RegExp; keep?: number }[] = [
   { name: 'npm', re: /\bnpm_[A-Za-z0-9]{30,}/g, keep: 4 },
   // DigitalOcean personal (dop_), OAuth (doo_) and refresh (dor_) tokens share one shape.
   { name: 'digitalocean', re: /\bdo[opr]_v1_[0-9a-f]{64}\b/g, keep: 7 },
+  // Shopify Admin (shpat_), Custom App (shpca_), Private App (shppa_) and Shared Secret (shpss_) tokens.
+  { name: 'shopify', re: /\bshp(?:at|ca|pa|ss)_[0-9a-fA-F]{32}\b/g, keep: 6 },
+  { name: 'linear', re: /\blin_api_[A-Za-z0-9]{30,}/g, keep: 8 },
   { name: 'resend', re: /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}/g, keep: 3 },
   { name: 'sendgrid', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g, keep: 3 },
   { name: 'twilio', re: /\bSK[0-9a-f]{32}\b/g, keep: 2 },
