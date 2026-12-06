@@ -41,6 +41,11 @@ describe('secrets', () => {
       expect(out).not.toContain(secret);
     });
   }
+  it('keeps only the provider prefix for Groq, Replicate and xAI keys', () => {
+    expect(redactSecrets('GROQ gsk_' + 'a1'.repeat(26))).toBe(`GROQ gsk_${MASK}`);
+    expect(redactSecrets('r8_' + 'B2'.repeat(19))).toBe(`r8_${MASK}`);
+    expect(redactSecrets('key=xai-' + 'c3'.repeat(40))).toBe(`key=xai-${MASK}`);
+  });
   it('masks emails', () => {
     expect(redactSecrets('ping jane.doe+x@example.co.uk now')).toBe(`ping ${MASK}@${MASK} now`);
   });
@@ -63,6 +68,7 @@ describe('secrets', () => {
     expect(redactSecrets('import { useTheme } from "./hooks"')).toBe('import { useTheme } from "./hooks"');
     expect(redactSecrets('check whsec config before deploy')).toBe('check whsec config before deploy');
     expect(redactSecrets('read xai-docs and gsk_short and r8_short')).toBe('read xai-docs and gsk_short and r8_short');
+    expect(redactSecrets('npm i @ai-sdk/xai-provider-for-grok-models')).toBe('npm i @ai-sdk/xai-provider-for-grok-models');
   });
   it('blanks every value in .env files', () => {
     expect(isEnvPath('app/.env.local')).toBe(true);
