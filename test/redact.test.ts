@@ -29,6 +29,9 @@ describe('secrets', () => {
     ['digitalocean', 'dop_v1_' + '0123456789abcdef'.repeat(4)],
     ['digitalocean oauth', 'doo_v1_' + 'fedcba9876543210'.repeat(4)],
     ['digitalocean refresh', 'dor_v1_' + '0123456789abcdef'.repeat(4)],
+    ['groq', 'gsk_' + 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'.padEnd(52, 'a')],
+    ['replicate', 'r8_' + 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789a'],
+    ['xai', 'xai-' + 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'.repeat(2) + 'abcdefgh'],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {
@@ -59,6 +62,7 @@ describe('secrets', () => {
     expect(redactSecrets(s)).toBe(s);
     expect(redactSecrets('import { useTheme } from "./hooks"')).toBe('import { useTheme } from "./hooks"');
     expect(redactSecrets('check whsec config before deploy')).toBe('check whsec config before deploy');
+    expect(redactSecrets('read xai-docs and gsk_short and r8_short')).toBe('read xai-docs and gsk_short and r8_short');
   });
   it('blanks every value in .env files', () => {
     expect(isEnvPath('app/.env.local')).toBe(true);
