@@ -29,6 +29,11 @@ describe('secrets', () => {
     ['digitalocean', 'dop_v1_' + '0123456789abcdef'.repeat(4)],
     ['digitalocean oauth', 'doo_v1_' + 'fedcba9876543210'.repeat(4)],
     ['digitalocean refresh', 'dor_v1_' + '0123456789abcdef'.repeat(4)],
+    ['shopify admin', 'shpat_' + '0123456789abcdef'.repeat(2)],
+    ['shopify custom', 'shpca_' + 'fedcba9876543210'.repeat(2)],
+    ['shopify private', 'shppa_' + '0123456789abcdef'.repeat(2)],
+    ['shopify shared secret', 'shpss_' + 'fedcba9876543210'.repeat(2)],
+    ['linear', 'lin_api_' + '0123456789abcdefABCDEF'.repeat(2)],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {
