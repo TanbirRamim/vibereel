@@ -4,6 +4,7 @@ All notable changes to this project are written down here. The format follows [K
 
 ## [Unreleased]
 
+- Shopify access tokens (`shpat_`, `shpca_`, `shppa_`, `shpss_`) and Linear API keys (`lin_api_`) are masked (#49, thanks @iyazici00).
 - Groq (`gsk_`), Replicate (`r8_`) and xAI (`xai-`) API keys are masked (#48, thanks @s1reyash).
 - Codex edit scenes show real line numbers when the file is still on disk and the first new line (or, if that repeats, the whole changed block) appears exactly once; otherwise they stay at 1 (#40, thanks @omarelshamy25x).
 - `--tokens all` counts cache reads in the HUD and end card token totals; the default `fresh` keeps the old numbers (#38, thanks @techkayacodes).

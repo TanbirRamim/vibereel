@@ -51,6 +51,14 @@ describe('secrets', () => {
     expect(redactSecrets('r8_' + 'B2'.repeat(19))).toBe(`r8_${MASK}`);
     expect(redactSecrets('key=xai-' + 'c3'.repeat(40))).toBe(`key=xai-${MASK}`);
   });
+  it('keeps only the prefix for Shopify and Linear tokens', () => {
+    expect(redactSecrets('X-Shopify-Access-Token: shpat_' + 'ab12'.repeat(8))).toBe(`X-Shopify-Access-Token: shpat_${MASK}`);
+    expect(redactSecrets('lin_api_' + 'Zz9'.repeat(12))).toBe(`lin_api_${MASK}`);
+  });
+  it('leaves Shopify and Linear look-alikes alone', () => {
+    const s = 'set lin_api_key from env; shpat_example is a placeholder; shpat_' + 'g'.repeat(32);
+    expect(redactSecrets(s)).toBe(s);
+  });
   it('masks emails', () => {
     expect(redactSecrets('ping jane.doe+x@example.co.uk now')).toBe(`ping ${MASK}@${MASK} now`);
   });
