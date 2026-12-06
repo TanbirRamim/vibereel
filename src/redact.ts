@@ -16,6 +16,9 @@ export const SECRET_PATTERNS: { name: string; re: RegExp; keep?: number }[] = [
   { name: 'aws-key-id', re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, keep: 4 },
   { name: 'google', re: /\bAIza[0-9A-Za-z_-]{35}\b/g, keep: 4 },
   { name: 'huggingface', re: /\bhf_[A-Za-z0-9]{30,}/g, keep: 3 },
+  { name: 'groq', re: /\bgsk_[A-Za-z0-9]{40,}/g, keep: 4 },
+  { name: 'replicate', re: /\br8_[A-Za-z0-9]{30,}/g, keep: 3 },
+  { name: 'xai', re: /\bxai-[A-Za-z0-9]{40,}/g, keep: 4 },
   { name: 'npm', re: /\bnpm_[A-Za-z0-9]{30,}/g, keep: 4 },
   // DigitalOcean personal (dop_), OAuth (doo_) and refresh (dor_) tokens share one shape.
   { name: 'digitalocean', re: /\bdo[opr]_v1_[0-9a-f]{64}\b/g, keep: 7 },
