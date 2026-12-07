@@ -479,13 +479,25 @@
   function seekPlay(t) { tNow = t; render(t); if (playing) play(); }
 
   var THEMES = ['dark', 'light', 'retro', 'dracula'];
+  function typingIn(t) {
+    return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
+  }
   addEventListener('keydown', function (e) {
+    // Leave browser/OS shortcuts (Cmd+R, Ctrl+T, Alt+Arrow...) and text fields alone.
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
     if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
     else if (e.key === 'ArrowRight') seekPlay(Math.min(R.duration, tNow + 2));
     else if (e.key === 'ArrowLeft') seekPlay(Math.max(0, tNow - 2));
     else if (e.key === 'r') { tNow = 0; play(); }
     else if (e.key === 't') { body.dataset.theme = THEMES[(THEMES.indexOf(body.dataset.theme) + 1) % THEMES.length]; render(tNow); }
     else if (e.key === 'a') { body.dataset.aspect = body.dataset.aspect === '9:16' ? '16:9' : '9:16'; build(); render(tNow); }
+    else if (e.key === 'Home' || e.key === 'End' || /^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.key === 'Home') seekPlay(0);
+      else if (e.key === 'End') { pause(); seekPlay(R.duration); }
+      else seekPlay(R.duration * Number(e.key) / 10);
+    }
   });
   document.getElementById('stage').addEventListener('click', function (e) { if (!e.target.closest('#scrub')) { playing ? pause() : play(); } });
 

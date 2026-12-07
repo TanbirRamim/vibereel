@@ -67,3 +67,91 @@ describe.each([
     }
   }, 120_000);
 });
+
+it('seeks with Home, End and digits without intercepting modified shortcuts', async () => {
+  const out = 'player-shortcuts.html';
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    expect(await main(['--file', demo, '--out', out], dir)).toBe(0);
+  } finally {
+    log.mockRestore();
+  }
+  const puppeteer = (await import('puppeteer-core' as string)).default;
+  const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(path.join(dir, out)).href + '?capture=1', { waitUntil: 'load' });
+    await page.waitForFunction('window.__reel && window.__reel.ready');
+    const position = () => page.$eval('#fill', (node: HTMLElement) => node.style.width);
+
+    await page.keyboard.press('ArrowRight');
+    expect(await position()).not.toBe('0%');
+    await page.keyboard.press('Home');
+    expect(await position()).toBe('0%');
+    await page.keyboard.press('5');
+    expect(await position()).toBe('50%');
+
+    const browserCanHandle = await page.evaluate(() =>
+      ['ctrlKey', 'metaKey', 'altKey'].every(modifier =>
+        ['Home', 'End', '9'].every(key =>
+          window.dispatchEvent(new KeyboardEvent('keydown', { key, [modifier]: true, cancelable: true })),
+        ),
+      ),
+    );
+    expect(browserCanHandle).toBe(true);
+    expect(await position()).toBe('50%');
+
+    // The older shortcuts must not swallow browser combos like Cmd+R or Ctrl+ArrowRight either.
+    const theme = await page.$eval('body', (b: HTMLElement) => b.dataset.theme);
+    await page.evaluate(() => {
+      for (const key of ['ArrowRight', 'ArrowLeft', 'r', 't', ' '])
+        for (const modifier of ['ctrlKey', 'metaKey', 'altKey'])
+          window.dispatchEvent(new KeyboardEvent('keydown', { key, [modifier]: true, cancelable: true }));
+    });
+    expect(await position()).toBe('50%');
+    expect(await page.$eval('body', (b: HTMLElement) => b.dataset.theme)).toBe(theme);
+
+    // Typing in a field on a page embedding the player should not seek.
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'probe';
+      document.body.appendChild(input);
+    });
+    await page.focus('#probe');
+    await page.keyboard.press('2');
+    await page.keyboard.press('Home');
+    expect(await position()).toBe('50%');
+    await page.$eval('#probe', (node: HTMLElement) => { node.blur(); node.remove(); });
+
+    await page.keyboard.down('Shift');
+    await page.keyboard.press('Digit3');
+    await page.keyboard.up('Shift');
+    expect(await position()).toBe('50%');
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '3', code: 'Numpad3', location: 3 }));
+    });
+    expect(await position()).toBe('30%');
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '9', code: 'Digit9', repeat: true }));
+    });
+    expect(await position()).toBe('30%');
+
+    await page.keyboard.press('0');
+    expect(await position()).toBe('0%');
+    await page.keyboard.press('9');
+    expect(await position()).toBe('90%');
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => parseFloat(document.getElementById('fill')!.style.width) > 90);
+    await page.keyboard.press('End');
+    // Wait for playback to advance if the end seek accidentally restarts it.
+    await page.evaluate(() => new Promise<void>(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }));
+    expect(await position()).toBe('100%');
+    expect(await page.$eval('#end', (node: HTMLElement) => Number(node.style.opacity))).toBeGreaterThan(0);
+  } finally {
+    await browser.close();
+  }
+}, 120_000);
