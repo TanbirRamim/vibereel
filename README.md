@@ -51,7 +51,7 @@ Three themes: `dark` (default), `light` and `retro`. Two shapes: `16:9` and `9:1
 Session logs are private, so vibereel is careful with them.
 
 - **It runs only on your machine.** Nothing is uploaded. The HTML file is the only output, plus the GIF/MP4 if you ask for them.
-- **Redaction is on by default.** Your home folder becomes `~`. API keys (Anthropic, OpenAI, GitHub, AWS, Stripe, Slack, Google, Groq, xAI, Shopify, Linear and more), JWTs, bearer tokens, passwords in URLs, `SECRET=...` style assignments and email addresses are masked. Every value in `.env` files is blanked.
+- **Redaction is on by default.** Your home folder becomes `~`. API keys (Anthropic, OpenAI, GitHub, AWS, Stripe, Slack, Google, Groq, xAI, Shopify, Linear, Supabase (access tokens and secret keys), PlanetScale, Databricks and more), JWTs, bearer tokens, passwords in URLs, `SECRET=...` style assignments and email addresses are masked. Every value in `.env` files is blanked.
 - **Long output is cut.** Command output and file contents are trimmed to what fits on screen anyway.
 
 Pattern matching can't catch everything. Watch your reel once before you post it. `--no-redact` turns redaction off if the session is yours to show.
@@ -120,6 +120,7 @@ Thanks to everyone who has contributed:
 - [@sumitkhond111-del](https://github.com/sumitkhond111-del): real line numbers for Gemini edits ([#44](https://github.com/TanbirRamim/vibereel/pull/44))
 - [@s1reyash](https://github.com/s1reyash): redacting Groq, Replicate and xAI keys ([#48](https://github.com/TanbirRamim/vibereel/pull/48))
 - [@AmitS1009](https://github.com/AmitS1009): Home, End and 0-9 seek shortcuts in the player ([#52](https://github.com/TanbirRamim/vibereel/pull/52))
+- [@haseemajaz](https://github.com/haseemajaz): redacting Supabase, PlanetScale and Databricks tokens ([#53](https://github.com/TanbirRamim/vibereel/pull/53))
 
 ## Development
 
