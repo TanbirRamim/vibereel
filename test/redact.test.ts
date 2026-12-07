@@ -37,6 +37,10 @@ describe('secrets', () => {
     ['shopify private', 'shppa_' + '0123456789abcdef'.repeat(2)],
     ['shopify shared secret', 'shpss_' + 'fedcba9876543210'.repeat(2)],
     ['linear', 'lin_api_' + '0123456789abcdefABCDEF'.repeat(2)],
+    ['supabase', 'sbp_' + '0123456789abcdef'.repeat(2) + '01234567'],
+    ['planetscale token', 'pscale_tkn_' + 'Ab1'.repeat(12)],
+    ['planetscale password', 'pscale_pw_' + 'Cd2'.repeat(12)],
+    ['databricks', 'dapi' + '0123456789abcdef'.repeat(2)],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {
@@ -54,6 +58,16 @@ describe('secrets', () => {
   it('keeps only the prefix for Shopify and Linear tokens', () => {
     expect(redactSecrets('X-Shopify-Access-Token: shpat_' + 'ab12'.repeat(8))).toBe(`X-Shopify-Access-Token: shpat_${MASK}`);
     expect(redactSecrets('lin_api_' + 'Zz9'.repeat(12))).toBe(`lin_api_${MASK}`);
+  });
+  it('keeps only the prefix for Supabase, PlanetScale and Databricks tokens', () => {
+    expect(redactSecrets('sbp_' + 'a1'.repeat(20))).toBe(`sbp_${MASK}`);
+    expect(redactSecrets('pscale_tkn_' + 'B2'.repeat(18))).toBe(`pscale_${MASK}`);
+    expect(redactSecrets('pscale_pw_' + 'C3'.repeat(18))).toBe(`pscale_${MASK}`);
+    expect(redactSecrets('dapi' + 'd4'.repeat(16))).toBe(`dapi${MASK}`);
+  });
+  it('leaves Supabase, PlanetScale and Databricks look-alikes alone', () => {
+    const s = 'the dapi docs mention sbp_ tokens and pscale_tkn_example placeholders';
+    expect(redactSecrets(s)).toBe(s);
   });
   it('leaves Shopify and Linear look-alikes alone', () => {
     const s = 'set lin_api_key from env; shpat_example is a placeholder; shpat_' + 'g'.repeat(32);
