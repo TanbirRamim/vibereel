@@ -27,10 +27,12 @@ export const SECRET_PATTERNS: { name: string; re: RegExp; keep?: number }[] = [
   { name: 'linear', re: /\blin_api_[A-Za-z0-9]{30,}/g, keep: 8 },
   // Supabase personal access tokens: sbp_ plus 40 hex chars.
   { name: 'supabase', re: /\bsbp_[0-9a-f]{40}\b/g, keep: 4 },
+  // Supabase secret API keys (the newer replacement for service_role JWTs).
+  { name: 'supabase-secret', re: /\bsb_secret_[A-Za-z0-9_-]{20,}/g, keep: 10 },
   // PlanetScale service tokens (pscale_tkn_) and database passwords (pscale_pw_).
   { name: 'planetscale', re: /\bpscale_(?:tkn|pw)_[A-Za-z0-9_-]{16,}/g, keep: 7 },
-  // Databricks personal access tokens: dapi plus 32 hex chars.
-  { name: 'databricks', re: /\bdapi[0-9a-f]{32}\b/g, keep: 4 },
+  // Databricks personal access tokens: dapi plus 32 hex chars, sometimes with a -N suffix.
+  { name: 'databricks', re: /\bdapi[0-9a-f]{32}(?:-\d+)?\b/g, keep: 4 },
   { name: 'resend', re: /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}/g, keep: 3 },
   { name: 'sendgrid', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g, keep: 3 },
   { name: 'twilio', re: /\bSK[0-9a-f]{32}\b/g, keep: 2 },

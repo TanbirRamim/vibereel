@@ -4,6 +4,7 @@ All notable changes to this project are written down here. The format follows [K
 
 ## [Unreleased]
 
+- Supabase access tokens (`sbp_`) and secret keys (`sb_secret_`), PlanetScale tokens and passwords (`pscale_tkn_`, `pscale_pw_`) and Databricks tokens (`dapi`, including the `-N` suffix) are masked (#53, thanks @haseemajaz).
 - Shopify access tokens (`shpat_`, `shpca_`, `shppa_`, `shpss_`) and Linear API keys (`lin_api_`) are masked (#49, thanks @iyazici00).
 - Groq (`gsk_`), Replicate (`r8_`) and xAI (`xai-`) API keys are masked (#48, thanks @s1reyash).
 - Codex edit scenes show real line numbers when the file is still on disk and the first new line (or, if that repeats, the whole changed block) appears exactly once; otherwise they stay at 1 (#40, thanks @omarelshamy25x).
