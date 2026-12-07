@@ -51,7 +51,7 @@ Three themes: `dark` (default), `light` and `retro`. Two shapes: `16:9` and `9:1
 Session logs are private, so vibereel is careful with them.
 
 - **It runs only on your machine.** Nothing is uploaded. The HTML file is the only output, plus the GIF/MP4 if you ask for them.
-- **Redaction is on by default.** Your home folder becomes `~`. API keys (Anthropic, OpenAI, GitHub, AWS, Stripe, Slack, Google, Groq, xAI, Shopify, Linear and more), JWTs, bearer tokens, passwords in URLs, `SECRET=...` style assignments and email addresses are masked. Every value in `.env` files is blanked.
+- **Redaction is on by default.** Your home folder becomes `~`. API keys (Anthropic, OpenAI, GitHub, AWS, Stripe, Slack, Google, Groq, xAI, Shopify, Linear, Supabase, PlanetScale, Databricks and more), JWTs, bearer tokens, passwords in URLs, `SECRET=...` style assignments and email addresses are masked. Every value in `.env` files is blanked.
 - **Long output is cut.** Command output and file contents are trimmed to what fits on screen anyway.
 
 Pattern matching can't catch everything. Watch your reel once before you post it. `--no-redact` turns redaction off if the session is yours to show.
