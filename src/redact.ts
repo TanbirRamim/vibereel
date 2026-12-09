@@ -31,6 +31,12 @@ export const SECRET_PATTERNS: { name: string; re: RegExp; keep?: number }[] = [
   { name: 'supabase-secret', re: /\bsb_secret_[A-Za-z0-9_-]{20,}/g, keep: 10 },
   // PlanetScale service tokens (pscale_tkn_) and database passwords (pscale_pw_).
   { name: 'planetscale', re: /\bpscale_(?:tkn|pw)_[A-Za-z0-9_-]{16,}/g, keep: 7 },
+  // Sentry org auth tokens: sntrys_ plus a base64 JSON payload (always starts eyJ) and a secret.
+  { name: 'sentry', re: /\bsntrys_eyJ[A-Za-z0-9+/=_-]{40,}/g, keep: 7 },
+  // Postman API keys: PMAK- plus 24 hex, a dash, then 34 hex.
+  { name: 'postman', re: /\bPMAK-[0-9a-fA-F]{24}-[0-9a-fA-F]{34}\b/g, keep: 5 },
+  // Pulumi access tokens: pul- plus 40 hex chars.
+  { name: 'pulumi', re: /\bpul-[0-9a-f]{40}\b/g, keep: 4 },
   // Databricks personal access tokens: dapi plus 32 hex chars, sometimes with a -N suffix.
   { name: 'databricks', re: /\bdapi[0-9a-f]{32}(?:-\d+)?\b/g, keep: 4 },
   { name: 'resend', re: /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}/g, keep: 3 },
