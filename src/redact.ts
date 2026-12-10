@@ -33,6 +33,8 @@ export const SECRET_PATTERNS: { name: string; re: RegExp; keep?: number }[] = [
   { name: 'planetscale', re: /\bpscale_(?:tkn|pw)_[A-Za-z0-9_-]{16,}/g, keep: 7 },
   // Sentry org auth tokens: sntrys_ plus a base64 JSON payload (always starts eyJ) and a secret.
   { name: 'sentry', re: /\bsntrys_eyJ[A-Za-z0-9+/=_-]{40,}/g, keep: 7 },
+  // Sentry user auth tokens: sntryu_ plus 64 hex chars.
+  { name: 'sentry-user', re: /\bsntryu_[0-9a-f]{64}\b/g, keep: 7 },
   // Postman API keys: PMAK- plus 24 hex, a dash, then 34 hex.
   { name: 'postman', re: /\bPMAK-[0-9a-fA-F]{24}-[0-9a-fA-F]{34}\b/g, keep: 5 },
   // Pulumi access tokens: pul- plus 40 hex chars.

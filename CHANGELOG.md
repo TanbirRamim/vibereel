@@ -4,6 +4,7 @@ All notable changes to this project are written down here. The format follows [K
 
 ## [Unreleased]
 
+- Sentry org and user auth tokens (`sntrys_`, `sntryu_`), Postman API keys (`PMAK-`) and Pulumi access tokens (`pul-`) are masked (#56, thanks @EngAbdalrhman).
 - Supabase access tokens (`sbp_`) and secret keys (`sb_secret_`), PlanetScale tokens and passwords (`pscale_tkn_`, `pscale_pw_`) and Databricks tokens (`dapi`, including the `-N` suffix) are masked (#53, thanks @haseemajaz).
 - Shopify access tokens (`shpat_`, `shpca_`, `shppa_`, `shpss_`) and Linear API keys (`lin_api_`) are masked (#49, thanks @iyazici00).
 - Groq (`gsk_`), Replicate (`r8_`) and xAI (`xai-`) API keys are masked (#48, thanks @s1reyash).
