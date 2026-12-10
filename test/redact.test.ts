@@ -43,6 +43,10 @@ describe('secrets', () => {
     ['databricks', 'dapi' + '0123456789abcdef'.repeat(2)],
     ['databricks with suffix', 'dapi' + '0123456789abcdef'.repeat(2) + '-2'],
     ['supabase secret', 'sb_secret_' + 'Xy7_'.repeat(8)],
+    ['sentry org token', 'sntrys_eyJpYXQiOjE3MDAwMDAwMDAuMCwidXJsIjoiaHR0cHM6Ly9zZW50cnkuaW8ifQ==_' + 'Ab9+/'.repeat(8) + 'Ab9'],
+    ['sentry user token', 'sntryu_' + '0123456789abcdef'.repeat(4)],
+    ['postman', 'PMAK-' + '0123456789abcdef01234567' + '-' + '0123456789abcdef'.repeat(2) + '01'],
+    ['pulumi', 'pul-' + '0123456789abcdef'.repeat(2) + '01234567'],
   ];
   for (const [name, s] of cases) {
     it(`masks ${name}`, () => {
@@ -71,6 +75,23 @@ describe('secrets', () => {
   });
   it('leaves Supabase, PlanetScale and Databricks look-alikes alone', () => {
     const s = 'the dapi docs mention sbp_ tokens, sb_secret_key and pscale_tkn_example placeholders; dapi' + 'A'.repeat(32);
+    expect(redactSecrets(s)).toBe(s);
+  });
+  it('keeps only the prefix for Sentry, Postman and Pulumi tokens', () => {
+    expect(redactSecrets('SENTRY_TOKEN: sntrys_eyJ' + 'a1B2'.repeat(12))).toBe(`SENTRY_TOKEN: sntrys_${MASK}`);
+    expect(redactSecrets('auth.token=sntryu_' + 'a1'.repeat(32))).toBe(`auth.token=sntryu_${MASK}`);
+    expect(redactSecrets('PMAK-' + 'ab12'.repeat(6) + '-' + 'cd34'.repeat(8) + 'ef')).toBe(`PMAK-${MASK}`);
+    expect(redactSecrets('pulumi login pul-' + 'f9'.repeat(20))).toBe(`pulumi login pul-${MASK}`);
+  });
+  it('leaves Sentry, Postman and Pulumi look-alikes alone', () => {
+    const s = [
+      'sntrys_example',
+      'sntrys_' + 'A'.repeat(48),
+      'sntryu_' + 'ab'.repeat(16),
+      'PMAK-' + 'ab12'.repeat(6) + '-' + 'cd34'.repeat(4),
+      'pul-' + 'ab'.repeat(10),
+      'pul-' + 'g'.repeat(40),
+    ].join(' ');
     expect(redactSecrets(s)).toBe(s);
   });
   it('leaves Shopify and Linear look-alikes alone', () => {
